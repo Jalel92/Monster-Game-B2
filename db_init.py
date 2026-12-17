@@ -1,51 +1,52 @@
+import os
 import pymongo
 
 
+def perso(name, attack, defense, hp):
+    return {"name": name, "attack": attack, "defense": defense, "hp": hp}
+
+
 personnages = [
-   { "name" : "Dagger", "ATK": 23, "DEF": 6, "PV": 105, "id" : 1},
-   { "name" : "Blake", "ATK": 19, "DEF": 9, "PV": 95, "id" : 2},
-   { "name" : "Ranger", "ATK": 17, "DEF": 15, "PV": 120,"id" : 3},
-   { "name" : "Ace", "ATK": 25, "DEF": 3, "PV": 70, "id" : 4},
-   { "name" : "Duke", "ATK": 14, "DEF": 12, "PV": 110, "id" : 5},
-   { "name" : "Phoenix", "ATK": 22, "DEF": 8, "PV": 85,"id" : 6},
-   { "name" : "Cobra", "ATK": 18, "DEF": 7, "PV": 90,"id" : 7},
-   { "name" : "Hawk", "ATK": 20, "DEF": 5, "PV": 80, "id" : 8},
-   { "name" : "Field", "ATK": 16, "DEF": 13, "PV": 90, "id" : 9},
-   { "name" : "Striker", "ATK": 15, "DEF": 10, "PV": 100, "id" : 10}
+    perso("Dagger", 23, 6, 105),
+    perso("Blake", 19, 9, 95),
+    perso("Ranger", 17, 15, 120),
+    perso("Ace", 25, 3, 70),
+    perso("Duke", 14, 12, 110),
+    perso("Phoenix", 22, 8, 85),
+    perso("Cobra", 18, 7, 90),
+    perso("Hawk", 20, 5, 80),
+    perso("Field", 16, 13, 90),
+    perso("Striker", 15, 10, 100),
 ]
 
 monstres = [
-   { "name" : "Nocthrax", "ATK": 25, "DEF": 15, "PV": 200, "id" : 1},
-   { "name" : "Thirvaan", "ATK": 18, "DEF": 10, "PV": 100, "id" : 2},
-   { "name" : "Bruthenkar", "ATK": 22, "DEF": 12, "PV": 150}, "id" : 3,
-   { "name" : "Malavreth", "ATK": 28, "DEF": 18, "PV": 180, "id" : 4},
-   { "name" : "Sylvakra", "ATK": 15, "DEF": 7, "PV": 90, "id" : 5},
-   { "name" : "Ombrecorce", "ATK": 22, "DEF": 14, "PV": 140, "id" : 6},
-   { "name" : "Croc-de-Givre", "ATK": 25, "DEF": 12, "PV": 130,"id" : 7},
-   { "name" : "Silex", "ATK": 19, "DEF": 20, "PV": 170 , "id" : 8},
-   { "name" : "Vesper", "ATK": 27, "DEF": 9, "PV": 105, "id" : 9},
-   { "name" : "Écumeur", "ATK": 21, "DEF": 15, "PV": 155,"id" : 10}
+    perso("Nocthrax", 25, 15, 200),
+    perso("Thirvaan", 18, 10, 100),
+    perso("Bruthenkar", 22, 12, 150),
+    perso("Malavreth", 28, 18, 180),
+    perso("Sylvakra", 15, 7, 90),
+    perso("Ombrecorce", 22, 14, 140),
+    perso("Croc-de-Givre", 25, 12, 130),
+    perso("Silex", 19, 20, 170),
+    perso("Vesper", 27, 9, 105),
+    perso("Écumeur", 21, 15, 155),
 ]
 
 
-# Création de la base de donnée et des collections
-client = pymongo.MongoClient("mongodb://localhost:27017")
-database = client["JEU_MONSTRE_B2"]
-
 def init_db():
-    collection_monstres = database["MONSTRES"]
-    collection_personnages = database["PERSONNAGES"]
-    collection_scores = database["SCORES"]
+    # Même connexion et même base que la correction
+    client = pymongo.MongoClient(os.getenv("MONGO_URL"))
+    db = client["game_db"]
 
-   #vide la base de données
-    collection_personnages.drop()
-    collection_monstres.drop()
-    collection_scores.drop()
+    # On vide puis on remplit (les scores sont conservés)
+    db["characters"].drop()
+    db["monsters"].drop()
+    db["characters"].insert_many(personnages)
+    db["monsters"].insert_many(monstres)
 
+    print("Base de données initialisée.")
+    client.close()
 
-    #Insertion des données dans les différéntes collections
-    collection_monstres.insert_many(monstres, bypass_document_validation = True)
-    collection_personnages.insert_many(personnages, bypass_document_validation = True)
 
 if __name__ == "__main__":
-   init_db()
+    init_db()
