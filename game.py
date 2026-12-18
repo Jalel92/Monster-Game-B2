@@ -452,5 +452,53 @@ def afficher_leaderboard_joueur(db, player):
 	scores = get_top_scores(scores_db)
 	afficher_scores(scores)
 
+def recuperer_objets_db(db) :
+	return list(db["items"].find())
+
+def choisir_objets(objets) :
+	#afficher les objets disponibles
+	print("Objets disponibles:")
+	for i, objet in enumerate(objets):
+		print(f"{i + 1}. {objet['name']} - Bonus: {objet['bonus']} {objet['stat']}")
+	#demander au joueur de choisir un objet + vérifier le choix
+	choix = get_valid_choice("Choisissez un objet:", [f"{i + 1}. {objet['name']}" for i, objet in enumerate(objets)], error_message_choice)
+	#retourner l'objet choisi
+	return objets[choix - 1]
+
+def appliquer_objet(perso, objet) :
+	#comparer quel stat est affecté par l'objet + appliquer le bonus
+	if objet["stat"] == "attack":
+		perso["attack"] += objet["bonus"]
+	elif objet["stat"] == "defense":
+		perso["defense"] += objet["bonus"]
+	elif objet["stat"] == "hp":
+		perso["hp"] += objet["bonus"]
+	#retourner le perso modifié
+
+def choisir_cible(membre,monstres) :
+	pass
+
+def sauvegarder_partie(db, joueur, equipe, monstres) :
+	#créer un dictionnaire avec les informations de la partie
+	partie = {
+		"player_name": joueur.name,
+		"waves": joueur.waves,
+		"actual_wave": joueur.actual_wave,
+		"equipe": equipe,
+		"monstres": monstres
+	}
+	#créer une collection SAVES si inexistante
+	saves_collection = db["saves"]
+	saves_collection.insert_one(partie)
+
+def charger_partie(db,nom_joueur) :
+	#recherche la partie en question
+	partie = db["saves"].find_one({"player_name": nom_joueur})
+	#si inexistante renvoyer message d'erreur
+	if not partie:
+		print("Aucune partie trouvée pour ce joueur.")
+		return None
+	#si existante renvoyer les informations de la partie
+	return partie
 
 main()

@@ -17,7 +17,8 @@ personnages = [
     perso("Hawk", 20, 5, 80),
     perso("Field", 16, 13, 90),
     perso("Striker", 15, 10, 100),
-]
+]       
+
 
 monstres = [
     perso("Nocthrax", 25, 15, 200),
@@ -32,6 +33,13 @@ monstres = [
     perso("Écumeur", 21, 15, 155),
 ]
 
+objets = [
+    {"name": "Épée", "stat": "attack", "bonus": 5},
+    {"name": "Bouclier", "stat": "defense", "bonus": 5},
+    {"name": "Armure", "stat": "hp", "bonus": 20},
+    {"name": "Pillules", "stat": "hp", "bonus": 30},
+]
+
 
 def init_db():
     # Même connexion et même base que la correction
@@ -41,8 +49,10 @@ def init_db():
     # On vide puis on remplit (les scores sont conservés)
     db["characters"].drop()
     db["monsters"].drop()
+    db["items"].drop()
     db["characters"].insert_many(personnages)
-    db["monsters"].insert_many(monstres)
+    db["monsters"].insert_many(monstres) 
+    db["items"].insert_many(objets)
 
     print("Base de données initialisée.")
     client.close()
